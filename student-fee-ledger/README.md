@@ -11,7 +11,7 @@ A full-stack implementation of the Onnorokom Projukti Limited Software Engineer 
 1. Extract this repository and open the `student-fee-ledger` folder in VS Code.
 2. Start infrastructure: `docker compose up -d postgres redis`
 3. Open terminal 1: `cd backend` then `dotnet restore` then `dotnet run`. API listens on `http://localhost:8081`. The database schema is created on first start.
-4. Open terminal 2: `cd frontend` then `npm install` then copy `.env.example` to `.env` and run `npm run dev`. Open the URL printed by Vite (normally http://localhost:5173).
+4. Open terminal 2: `cd frontend` then `npm install` then copy `.env.example` to `.env` and run `npm run dev`. Open the URL printed by Vite (normally http://172.22.64.1:5175/.
 
 ## Run all services with Docker
 `docker compose up --build` starts PostgreSQL, Redis and backend. Run the React frontend separately using the steps above.
