@@ -1,0 +1,46 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: student-ledger-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: studentledger
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studentledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: student-ledger-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+
+  backend:
+    build: ./backend
+    container_name: student-ledger-backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      POSTGRES_CONNECTION: Host=postgres;Port=5432;Database=studentledger;Username=postgres;Password=postgres
+      REDIS_CONNECTION: redis:6379,abortConnect=false
+      FRONTEND_ORIGIN: http://localhost:5173
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  pgdata:

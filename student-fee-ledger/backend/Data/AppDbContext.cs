@@ -1,0 +1,6 @@
+using Microsoft.EntityFrameworkCore; using StudentLedger.Api.Models;
+namespace StudentLedger.Api.Data;
+public class AppDbContext(DbContextOptions<AppDbContext> options):DbContext(options) {
+ public DbSet<Branch> Branches=>Set<Branch>(); public DbSet<ProgramEntity> Programs=>Set<ProgramEntity>(); public DbSet<Course> Courses=>Set<Course>(); public DbSet<Student> Students=>Set<Student>(); public DbSet<StudentCourse> StudentCourses=>Set<StudentCourse>(); public DbSet<Payment> Payments=>Set<Payment>();
+ protected override void OnModelCreating(ModelBuilder b){ b.Entity<Branch>().HasIndex(x=>x.Code).IsUnique(); b.Entity<Payment>().HasIndex(x=>x.ReceiptNumber).IsUnique(); b.Entity<Payment>().HasIndex(x=>new{x.StudentId,x.ReversedAt}); b.Entity<Student>().HasMany(x=>x.Courses).WithOne().HasForeignKey(x=>x.StudentId); b.Entity<Student>().HasMany(x=>x.Payments).WithOne(x=>x.Student).HasForeignKey(x=>x.StudentId); b.Entity<ProgramEntity>().HasMany(x=>x.Courses).WithOne(x=>x.Program).HasForeignKey(x=>x.ProgramEntityId); b.Entity<Course>().Property(x=>x.Fee).HasColumnType("bigint"); b.Entity<Student>().Property(x=>x.DiscountPercent).HasPrecision(5,2); }
+}
